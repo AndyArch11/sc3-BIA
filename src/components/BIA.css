@@ -3,24 +3,28 @@
   align-items: center;
   margin: 8px 0;
 }
+
 .bia-or-line-left {
   flex: 2;
   border: none;
   border-top: 2px solid #888;
   margin: 0;
 }
+
 .bia-or-line-right {
   flex: 4;
   border: none;
   border-top: 2px solid #888;
   margin: 0;
 }
+
 .bia-or-text {
   margin: 0 12px;
   font-weight: bold;
   color: #888;
   white-space: nowrap;
 }
+
 /* Impact Assessment row borders */
 .bia-impact-row-other {
   border: 2px solid var(--sc3-green-light);
@@ -50,13 +54,14 @@
 .bia-criticality-row:nth-of-type(odd) {
   background: #e4dcf4; /* light purple background */
 }
+
 /* SC3 BIA Form Styles */
 
-/* SC3.com.au theme colors */
+/* SC3.com.au theme colours */
 :root {
-  --sc3-primary: #003366;
-  --sc3-primary-shadow: #00336622;
-  --sc3-secondary: #0099cc;
+  --sc3-primary: #036;
+  --sc3-primary-shadow: #0362;
+  --sc3-secondary: #09c;
   --sc3-accent: #fbc02d;
   --sc3-bg: #f4f8fb;
   --sc3-green: #388e3c;
@@ -67,8 +72,10 @@
   --sc3-yellow-light: #fffbea;
   --sc3-green-light: #f8fff5;
   --sc3-blue-light: #f5faff;
+  --sc3-orange: #b34700;
+  --sc3-orange-light: #fff4eb;
   --sc3-error: #d32f2f;
-  --sc3-gray: #757575;
+  --sc3-grey: #757575;
   --sc3-delete: #c00;
 
   /* Colours used by sc3.com.au */
@@ -79,7 +86,7 @@
   --sc3-heading-orange: #eb7325;
   --sc3-menu-current: #5c868e;
   --sc3-menu-other: #e2a027;
-  --sc3-white: #ffffff;
+  --sc3-white: #fff;
   
   /* Layout constants */
   --sc3-border-radius: 6px;
@@ -95,19 +102,6 @@
   --sc3-input-border-radius: 4px;
   --sc3-input-padding: 0.4em 0.6em;
   --sc3-table-transition: background 0.2s;
-}
-
-/* Table responsiveness */
-.bia-table-container {
-  width: 100%;
-  overflow-x: auto;
-  overflow-y: visible;
-  margin: 1rem 0;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
-  scroll-behavior: smooth; /* Smooth scrolling for modern browsers */
-  scrollbar-width: thin; /* Thin scrollbars on Firefox */
 }
 
 /* Custom scrollbar styling for better mobile experience */
@@ -136,14 +130,63 @@
   -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
 }
 
+.bia-report-category-table {
+  width: 100%;
+  min-width: 600px;
+  border-collapse: collapse;
+  background: var(--sc3-table-bg);
+}
+
+.bia-report-category-table caption {
+  padding: 0.5rem;
+  font-weight: bold;
+  text-align: left;
+}
+
+.bia-report-category-table th,
+.bia-report-category-table td {
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  text-align: center;
+}
+
+.bia-report-category-table thead {
+  background: var(--sc3-table-header-bg);
+}
+
+.bia-report-category-table th:first-child {
+  text-align: left;
+}
+
+.bia-report-category-unassessed {
+  background: #eee;
+  color: #424242;
+}
+
 .bia-downtime-table {
   min-width: 600px;
   width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  background: var(--sc3-table-bg);
+  border-radius: 4px; /* Smaller radius to prevent cell corner visibility */
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 10%);
+  border: 1px solid #ccc;
+  table-layout: fixed; /* Enable fixed layout for column width control */
 }
 
 .bia-comparison-table {
   min-width: 500px;
   width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  background: var(--sc3-table-bg);
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 10%);
+  border: 1px solid #ccc;
+  table-layout: fixed; /* Enable fixed layout for column width control */
 }
 
 /* Form field responsiveness */
@@ -185,7 +228,6 @@
 .bia-textarea-dependencies {
   max-width: 100%;
   box-sizing: border-box;
-  word-wrap: break-word;
   overflow-wrap: break-word;
 }
 
@@ -198,11 +240,12 @@
 .bia-intro-details {
   max-width: 100%;
   overflow-x: auto; /* Allow horizontal scrolling for tables */
-  word-wrap: break-word;
+  overflow-wrap: break-word;
+  margin-bottom: 1rem;
 }
 
-/* Mobile optimizations */
-@media (max-width: 768px) {
+/* Mobile optimisations */
+@media (width <= 768px) {
   .bia-intro-table-th,
   .bia-intro-table-td {
     padding: 0.25rem;
@@ -227,7 +270,7 @@
     font-size: 0.75rem;
   }
   
-  /* Form field mobile optimization */
+  /* Form field mobile optimisation */
   .bia-input,
   .bia-input-number,
   .bia-input-date,
@@ -241,16 +284,16 @@
     max-width: 100%;
     box-sizing: border-box;
     font-size: 0.9rem;
-    word-wrap: break-word;
+    overflow-wrap: break-word;
   }
   
   /* Impact Assessment containers - allow flexible layout on mobile */
   .bia-impact-container,
   .bia-flex-container {
-    flex-direction: row !important;
-    flex-wrap: wrap !important;
+    flex-flow: row wrap !important;
     gap: 0.5rem;
     align-items: center !important;
+    min-width: 100%;
   }
   
   /* All Impact Assessment select fields should size to content on mobile */
@@ -273,12 +316,6 @@
     flex: 1 !important;
     min-width: 120px !important;
     width: auto !important;
-  }
-  
-  /* Ensure containers stack when there's not enough horizontal space */
-  .bia-impact-container,
-  .bia-flex-container {
-    min-width: 100%;
   }
   
   /* Reduce textarea heights on mobile */
@@ -319,7 +356,7 @@
   .bia-criticality-row {
     margin-bottom: 0.75rem !important;
     padding: 0.5rem !important;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 4px rgb(0 0 0 / 10%);
   }
   
   .bia-impact-row-other:nth-of-type(even) {
@@ -380,12 +417,39 @@
     color: #495057;
     border-color: #adb5bd;
     transform: translateY(-1px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 8px rgb(0 0 0 / 10%);
   }
 }
 
 /* Small mobile screens (≤ 480px) - Compact mode */
-@media (max-width: 480px) {
+@media (width <= 480px) {
+  .bia-form-table {
+    table-layout: fixed;
+  }
+
+  .bia-form-table fieldset {
+    min-width: 0;
+  }
+
+  .bia-fieldset-criticality .bia-field-table,
+  .bia-fieldset-criticality .bia-field-table tbody,
+  .bia-fieldset-recovery .bia-field-table,
+  .bia-fieldset-recovery .bia-field-table tbody,
+  .bia-fieldset-criticality .bia-criticality-row,
+  .bia-fieldset-criticality .bia-criticality-row > td,
+  .bia-fieldset-impact .bia-field-table,
+  .bia-fieldset-impact .bia-field-table tbody,
+  .bia-fieldset-impact .bia-field-table tr,
+  .bia-fieldset-impact .bia-field-table td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .bia-fieldset-criticality button {
+    max-width: 100%;
+  }
+
   .bia-intro-table {
     min-width: 350px; /* Further reduce minimum width for better scrolling */
   }
@@ -408,7 +472,8 @@
     padding: 0.15rem 0.1rem;
     font-size: 0.7rem;
     line-height: 1.2;
-    word-break: break-word;
+    word-break: normal;
+    overflow-wrap: anywhere;
   }
   
   /* Compact form inputs */
@@ -474,7 +539,7 @@
   
   h4 {
     font-size: 1rem;
-    margin: 0.8rem 0 0.4rem 0;
+    margin: 0.8rem 0 0.4rem;
   }
   
   /* Stack form elements more compactly */
@@ -524,7 +589,7 @@
 }
 
 /* Ultra-small devices (≤ 360px) - Maximum compactness for NFR table */
-@media (max-width: 360px) {
+@media (width <= 360px) {
   .bia-intro-table {
     min-width: 320px; /* Absolute minimum for NFR table usability */
     font-size: 0.65rem;
@@ -580,7 +645,7 @@
   color: var(--sc3-primary);
   border-bottom: 3px solid var(--sc3-accent);
   padding-bottom: 8px;
-  margin: 0 0 1rem 0;
+  margin: 0 0 1rem;
 }
 
 /* Form styles */
@@ -613,14 +678,54 @@
   background: var(--sc3-green-light);
 }
 
+.bia-impact-assessment-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.5rem;
+}
+
+.bia-impact-assessment-fields label {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.bia-impact-assessment-fields input,
+.bia-impact-assessment-fields select,
+.bia-impact-assessment-fields textarea {
+  width: 100%;
+  min-width: 0;
+  margin-right: 0;
+}
+
+.bia-impact-assessment-financial {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-column: 1 / -1;
+  gap: 0.5rem;
+}
+
+.bia-impact-assessment-financial label {
+  grid-template-rows: 1fr auto;
+}
+
+.bia-remove-impact-assessment {
+  margin-top: 0.75rem;
+}
+
 .bia-fieldset-criticality {
   border: 2px solid var(--sc3-purple);
   background: var(--sc3-purple-light);
 }
 
-.bia-fieldset-dependencies {
+.bia-fieldset-recovery {
   border: 2px solid var(--sc3-accent);
   background: var(--sc3-yellow-light);
+}
+
+.bia-fieldset-dependencies {
+  border: 2px solid var(--sc3-orange);
+  background: var(--sc3-orange-light);
 }
 
 .bia-fieldset-viewmode {
@@ -645,8 +750,12 @@
   color: var(--sc3-purple);
 }
 
-.bia-legend-dependencies {
+.bia-legend-recovery {
   color: var(--sc3-accent);
+}
+
+.bia-legend-dependencies {
+  color: var(--sc3-orange);
 }
 
 .bia-legend-viewmode {
@@ -730,12 +839,6 @@
   background: #fff;
 }
 
-/* Flex containers */
-.bia-flex-container {
-  display: flex;
-  align-items: center;
-}
-
 .bia-flex-gap {
   display: flex;
   gap: 1rem;
@@ -745,12 +848,47 @@
 /* Input specific to criticality section */
 .bia-input-criticality {
   flex: 1;
+  max-width: 100%;
   box-sizing: border-box;
   padding: var(--sc3-input-padding);
   border-radius: var(--sc3-input-border-radius);
   border: 1px solid var(--sc3-secondary);
   font-size: 1rem;
   color: var(--sc3-purple);
+}
+
+.bia-critical-period-range {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr));
+  gap: 0.5rem 1rem;
+}
+
+.bia-critical-period-range label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.bia-critical-period-range input,
+.bia-critical-period-range select {
+  flex: 0 1 9rem;
+  width: 9rem;
+  min-width: 0;
+  max-width: 100%;
+  margin-right: 0;
+}
+
+@media (width <= 360px) {
+  .bia-critical-period-range label {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .bia-critical-period-range input,
+  .bia-critical-period-range select {
+    flex-basis: auto;
+  }
 }
 
 /* Checkbox styles */
@@ -848,14 +986,14 @@
 
 .bia-radio-description {
   font-size: 0.85rem;
-  color: var(--sc3-gray);
+  color: var(--sc3-grey);
   font-style: italic;
 }
 
 /* Objective exceeded warning styles */
 .bia-input-objective-exceeded {
   border: 2px solid var(--sc3-error) !important;
-  background-color: rgba(220, 53, 69, 0.1) !important;
+  background-color: rgb(220 53 69 / 10%) !important;
 }
 
 .bia-objective-warning {
@@ -864,7 +1002,7 @@
   font-weight: bold;
   margin-top: 0.25rem;
   padding: 0.25rem;
-  background-color: rgba(220, 53, 69, 0.1);
+  background-color: rgb(220 53 69 / 10%);
   border-radius: 3px;
   border-left: 3px solid var(--sc3-error);
 }
@@ -890,27 +1028,27 @@
 .bia-btn-primary {
   background: var(--sc3-primary);
   color: #fff;
-  box-shadow: 0 2px 6px rgba(0, 153, 204, 0.13);
+  box-shadow: 0 2px 6px rgb(0 153 204 / 13%);
 }
 
 .bia-btn-cancel {
-  background: var(--sc3-gray);
+  background: var(--sc3-grey);
   color: #fff;
-  box-shadow: 0 2px 6px rgba(117, 117, 117, 0.13);
+  box-shadow: 0 2px 6px rgb(117 117 117 / 13%);
 }
 
 .bia-btn-secondary {
   background: var(--sc3-secondary);
   color: var(--sc3-white);
   border-color: var(--sc3-secondary);
-  box-shadow: 0 2px 6px rgba(117, 117, 117, 0.13);
+  box-shadow: 0 2px 6px rgb(117 117 117 / 13%);
 }
 
 .bia-btn-secondary:hover {
   background-color: var(--sc3-primary);
   border-color: var(--sc3-primary);
   transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 8px rgb(0 0 0 / 10%);
 }
 
 .bia-btn-outline {
@@ -924,28 +1062,33 @@
   background: var(--sc3-primary);
   color: #fff;
   transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 8px rgb(0 0 0 / 10%);
 }
 
 .bia-btn-outline-secondary {
   background: #fff;
   color: var(--sc3-secondary);
   border: 2px solid var(--sc3-secondary);
-  box-shadow: 0 2px 6px rgba(0, 153, 204, 0.13);
+  box-shadow: 0 2px 6px rgb(0 153 204 / 13%);
+}
+
+.bia-apply-defaults:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .bia-btn-outline-primary {
   background: #fff;
   color: var(--sc3-primary);
   border: 2px solid var(--sc3-primary);
-  box-shadow: 0 2px 6px rgba(0, 51, 102, 0.13);
+  box-shadow: 0 2px 6px rgb(0 51 102 / 13%);
 }
 
 .bia-btn-accent {
   background: var(--sc3-accent);
   color: #fff;
   border: none;
-  box-shadow: 0 2px 6px rgba(251, 192, 45, 0.13);
+  box-shadow: 0 2px 6px rgb(251 192 45 / 13%);
 }
 
 /* Table styles */
@@ -970,9 +1113,15 @@
   left: 50%;
   transform: translateX(-50%);
   background: transparent;
+  overflow: auto visible;
   overflow-x: auto;
   box-sizing: border-box;
   margin: 2rem 0;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+  scroll-behavior: smooth; /* Smooth scrolling for modern browsers */
+  scrollbar-width: thin; /* Thin scrollbars on Firefox */
 }
 
 .bia-table-section {
@@ -1065,9 +1214,9 @@
 }
 
 .bia-th-group-dependencies {
-  border: 4px solid var(--sc3-accent);
-  background: var(--sc3-yellow-light);
-  color: #b38b00;
+  border: 4px solid var(--sc3-orange);
+  background: var(--sc3-orange-light);
+  color: var(--sc3-orange);
   font-weight: var(--sc3-table-header-font-weight);
   font-size: var(--sc3-table-header-font-size);
 }
@@ -1126,9 +1275,9 @@
 }
 
 .bia-th-dependencies {
-  border: 3px solid var(--sc3-accent);
+  border: 3px solid var(--sc3-orange);
   border-top: none;
-  background: var(--sc3-yellow-light);
+  background: var(--sc3-orange-light);
   min-width: 120px;
 }
 
@@ -1164,7 +1313,7 @@
 }
 
 .bia-td-dependencies {
-  border: 2px solid var(--sc3-accent);
+  border: 2px solid var(--sc3-orange);
   min-width: 120px;
 }
 
@@ -1177,9 +1326,9 @@
 }
 
 .bia-th-dependency {
-  border: 3px solid var(--sc3-accent);
+  border: 3px solid var(--sc3-orange);
   border-top: none;
-  background: var(--sc3-yellow-light);
+  background: var(--sc3-orange-light);
   min-width: 120px;
 }
 
@@ -1190,7 +1339,7 @@
 }
 
 .bia-td-dependency {
-  border: 2px solid var(--sc3-accent);
+  border: 2px solid var(--sc3-orange);
   min-width: 120px;
 }
 
@@ -1203,12 +1352,12 @@
 .bia-table-row-editing {
   outline: 3px solid var(--sc3-secondary);
   background: #e8f4f8;
-  box-shadow: 0 0 8px rgba(0, 153, 204, 0.2);
+  box-shadow: 0 0 8px rgb(0 153 204 / 20%);
 }
 
 .bia-table-row-hover {
   background: #f0f8ff;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 10%);
 }
 
 /* Action buttons in table */
@@ -1287,7 +1436,7 @@
 }
 
 /* Responsive adjustments */
-@media (max-width: 768px) {
+@media (width <= 768px) {
   .bia-container {
     margin: 1rem;
     padding: 16px;
@@ -1379,10 +1528,6 @@
 }
 
 /* Introduction component styles */
-.bia-intro-details {
-  margin-bottom: 1rem;
-}
-
 .bia-intro-summary {
   cursor: pointer;
   font-weight: bold;
@@ -1402,6 +1547,8 @@
   overflow: hidden;
 }
 
+/* Keep this rule after the mobile rules so their min-width overrides remain effective. */
+/* stylelint-disable-next-line no-duplicate-selectors */
 .bia-intro-input {
   width: 50px;
   max-width: 50px;
@@ -1465,7 +1612,7 @@
   color: #495057;
   border-color: #adb5bd;
   transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);;
+  box-shadow: 0 4px 8px rgb(0 0 0 / 10%);;
 }
 
 .bia-intro-reset-button {
@@ -1477,7 +1624,7 @@
   font-weight: bold;
   cursor: pointer;
   margin-bottom: 1rem;
-  box-shadow: 0 2px 6px rgba(123, 31, 162, 0.13);
+  box-shadow: 0 2px 6px rgb(123 31 162 / 13%);
 }
 
 .bia-intro-reset-button:hover {
@@ -1517,19 +1664,7 @@
   background-color: #fff;
   border-radius: 8px;
   border: 1px solid var(--sc3-secondary);
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-}
-
-.bia-comparison-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 1rem 0;
-  background: var(--sc3-table-bg);
-  border-radius: 4px;
-  overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-  border: 1px solid #ccc;
-  table-layout: fixed; /* Enable fixed layout for column width control */
+  box-shadow: 0 2px 4px rgb(0 0 0 / 10%);
 }
 
 /* Column width control for SLO vs SLA comparison table */
@@ -1572,18 +1707,6 @@
 
 .bia-comparison-table-row-alt {
   background: #f9f9f9;
-}
-
-.bia-downtime-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 1rem 0;
-  background: var(--sc3-table-bg);
-  border-radius: 4px; /* Smaller radius to prevent cell corner visibility */
-  overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-  border: 1px solid #ccc;
-  table-layout: fixed; /* Enable fixed layout for column width control */
 }
 
 /* Column width control for SLA Percentage downtime table */
@@ -1739,7 +1862,7 @@
 
 .bia-report-section-title {
   color: var(--sc3-primary);
-  margin: 0 0 1rem 0;
+  margin: 0 0 1rem;
   padding-bottom: 0.5rem;
   border-bottom: 2px solid var(--sc3-secondary);
   font-size: 1.1em;
@@ -1865,18 +1988,18 @@
   transition: width 0.3s ease;
 }
 
-/* Criticality level colors - consistent scheme: 1=Green, 2=Blue, 3=Purple, 4=Yellow/Gold, 5=Red */
+/* Criticality level colours - consistent scheme: 1=Green, 2=Blue, 3=Purple, 4=Yellow/Gold, 5=Red */
 .bia-report-criticality-5 { background: #d32f2f; } /* 5 - Red (Platinum) */
 .bia-report-criticality-4 { background: #fbc02d; } /* 4 - Yellow/Gold (Gold) */
 .bia-report-criticality-3 { background: #7b1fa2; } /* 3 - Purple (Silver) */
-.bia-report-criticality-2 { background: #0099cc; } /* 2 - Blue (Bronze) */
+.bia-report-criticality-2 { background: #09c; } /* 2 - Blue (Bronze) */
 .bia-report-criticality-1 { background: #388e3c; } /* 1 - Green (None) */
 
-/* Impact level colors - same consistent scheme */
+/* Impact level colours - same consistent scheme */
 .bia-report-impact-5 { background: #d32f2f; } /* 5 - Red (Critical) */
 .bia-report-impact-4 { background: #fbc02d; } /* 4 - Yellow/Gold (High) */
 .bia-report-impact-3 { background: #7b1fa2; } /* 3 - Purple (Moderate) */
-.bia-report-impact-2 { background: #0099cc; } /* 2 - Blue (Low) */
+.bia-report-impact-2 { background: #09c; } /* 2 - Blue (Low) */
 .bia-report-impact-1 { background: #388e3c; } /* 1 - Green (Negligible) */
 
 /* Business Units */
@@ -1896,7 +2019,7 @@
 }
 
 .bia-report-no-data {
-  color: var(--sc3-gray);
+  color: var(--sc3-grey);
   font-style: italic;
 }
 
@@ -1923,6 +2046,7 @@
 
 .bia-report-process-details {
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
   color: var(--sc3-primary);
   font-size: 0.9em;
@@ -1930,7 +2054,7 @@
 
 .bia-report-process-details span {
   padding: 0.25rem 0.5rem;
-  background: rgba(255, 255, 255, 0.7);
+  background: rgb(255 255 255 / 70%);
   border-radius: 3px;
   font-weight: var(--sc3-btn-font-weight);
 }
@@ -1987,13 +2111,13 @@
   opacity: 0.8;
 }
 
-.bia-donut-center-number {
+.bia-donut-centre-number {
   font-size: 18px;
   font-weight: var(--sc3-btn-font-weight);
   fill: var(--sc3-primary);
 }
 
-.bia-donut-center-label {
+.bia-donut-centre-label {
   font-size: 12px;
   fill: var(--sc3-text);
 }
@@ -2014,7 +2138,7 @@
   color: var(--sc3-text);
 }
 
-.bia-donut-legend-color {
+.bia-donut-legend-colour {
   width: 12px;
   height: 12px;
   border-radius: 2px;
@@ -2023,14 +2147,14 @@
 
 /* Custom tooltip for donut chart */
 .bia-donut-tooltip {
-  background: rgba(0, 0, 0, 0.9);
+  background: rgb(0 0 0 / 90%);
   color: white;
   padding: 0.5rem;
   border-radius: 4px;
   font-size: 0.85em;
   white-space: nowrap;
   z-index: 1000;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 30%);
   pointer-events: none;
 }
 
@@ -2048,7 +2172,7 @@
 }
 
 /* Responsive adjustments for report */
-@media (max-width: 768px) {
+@media (width <= 768px) {
   .bia-report-summary-grid {
     grid-template-columns: 1fr;
   }
@@ -2088,57 +2212,58 @@
   }
 }
 
-/* Table Cell Colors for Criticality and Impact Scores */
-/* Using consistent color scheme: 1=Green, 2=Blue, 3=Purple, 4=Yellow/Gold, 5=Red */
+/* Table Cell Colours for Criticality and Impact Scores */
 
-/* Criticality Colors */
-.bia-criticality-color-5 {
+/* Using consistent colour scheme: 1=Green, 2=Blue, 3=Purple, 4=Yellow/Gold, 5=Red */
+u
+/* Criticality Colours */
+.bia-criticality-colour-5 {
   background-color: #ffebee !important; /* 5 - Red (Critical/Platinum) */
   color: #c62828 !important;
 }
 
-.bia-criticality-color-4 {
+.bia-criticality-colour-4 {
   background-color: #fff8e1 !important; /* 4 - Yellow/Gold */
   color: #f57f17 !important;
 }
 
-.bia-criticality-color-3 {
+.bia-criticality-colour-3 {
   background-color: #f3e5f5 !important; /* 3 - Purple */
   color: #6a1b9a !important;
 }
 
-.bia-criticality-color-2 {
+.bia-criticality-colour-2 {
   background-color: #e3f2fd !important; /* 2 - Blue */
   color: #1565c0 !important;
 }
 
-.bia-criticality-color-1 {
+.bia-criticality-colour-1 {
   background-color: #e8f5e8 !important; /* 1 - Green */
   color: #2e7d32 !important;
 }
 
-/* Impact Score Colors - same scheme as criticality */
-.bia-impact-color-5 {
+/* Impact Score Colours - same scheme as criticality */
+.bia-impact-colour-5 {
   background-color: #ffebee !important; /* 5 - Red (Critical) */
   color: #c62828 !important;
 }
 
-.bia-impact-color-4 {
+.bia-impact-colour-4 {
   background-color: #fff8e1 !important; /* 4 - Yellow/Gold (High) */
   color: #f57f17 !important;
 }
 
-.bia-impact-color-3 {
+.bia-impact-colour-3 {
   background-color: #f3e5f5 !important; /* 3 - Purple (Moderate) */
   color: #6a1b9a !important;
 }
 
-.bia-impact-color-2 {
+.bia-impact-colour-2 {
   background-color: #e3f2fd !important; /* 2 - Blue (Low) */
   color: #1565c0 !important;
 }
 
-.bia-impact-color-1 {
+.bia-impact-colour-1 {
   background-color: #e8f5e8 !important; /* 1 - Green (Negligible) */
   color: #2e7d32 !important;
 }
@@ -2262,7 +2387,7 @@
 }
 
 .bia-intro-table-row {
-  background: #ffffff;
+  background: #fff;
   transition: background 0.2s;
 }
 
@@ -2303,7 +2428,7 @@
   align-items: center;
   justify-content: center;
   font-size: 18px;
-  box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 12%);
   transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
   background-color: var(--sc3-secondary, #6b3fa0);
   color: #fff;
@@ -2314,11 +2439,11 @@
 /* hover / active */
 .bia-back-to-top-button.bia-back-to-top-floating:hover {
   transform: translateY(-3px);
-  box-shadow: 0 10px 24px rgba(0,0,0,0.18);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 18%);
 }
 
 /* small screens: shrink a bit */
-@media (max-width: 480px) {
+@media (width <= 480px) {
   .bia-back-to-top-floating {
     bottom: 14px;
     right: 14px;

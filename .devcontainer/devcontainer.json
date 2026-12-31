@@ -1,0 +1,20 @@
+{
+  "name": "sc3-BIA",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:24-bookworm",
+  "postCreateCommand": "npm ci && sudo -A env \"PATH=$PATH\" npx playwright install-deps chromium && npx playwright install chromium",
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": {
+      "label": "Vite dev server"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "stylelint.vscode-stylelint",
+        "vitest.explorer"
+      ]
+    }
+  }
+}

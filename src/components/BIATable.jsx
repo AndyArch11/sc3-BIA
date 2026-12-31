@@ -1,4 +1,9 @@
 import React from "react";
+import { criticalPeriods, maintenancePeriods, formatCriticalPeriod } from "./criticalPeriods";
+import { formatSlaDowntime, slaDowntimeAssumptions } from "./slaDowntime";
+import { assessMaintenanceOverlap } from "./maintenanceOverlap";
+import { formatTarget, plannedDowntimeLabel } from "./assessment";
+import { formatMeasurementTimeZone } from "./measurementTimeZone";
 import "./BIA.css";
 
 const BIATable = ({
@@ -27,6 +32,7 @@ const BIATable = ({
   biaOpen,
   setBiaOpen
 }) => {
+  const overlaps = React.useMemo(() => entries.map(assessMaintenanceOverlap), [entries]);
 
   const handleDragStart = (e, index) => {
     setDraggedProcessIndex(index);
@@ -57,16 +63,14 @@ const BIATable = ({
     setDropTargetIndex(null);
   };
 
-  // Helper function to get criticality color class
-  const getCriticalityColorClass = (criticality) => {
-    const rating = criticality || "1";
-    return `bia-criticality-color-${rating}`;
+  // Helper function to get criticality colour class
+  const getCriticalityColourClass = (criticality) => {
+    return criticality ? `bia-criticality-colour-${criticality}` : "";
   };
 
-  // Helper function to get impact score color class
-  const getImpactColorClass = (impactScore) => {
-    const score = impactScore || "1";
-    return `bia-impact-color-${score}`;
+  // Helper function to get impact score colour class
+  const getImpactColourClass = (impactScore) => {
+    return impactScore ? `bia-impact-colour-${impactScore}` : "";
   };
 
   // Helper function to create new entry
@@ -117,7 +121,8 @@ const BIATable = ({
                   <strong> Gold / Tier 2:</strong> {entries.filter(entry => entry.criticality === "4").length} |
                   <strong> Silver / Tier 3:</strong> {entries.filter(entry => entry.criticality === "3").length} |
                   <strong> Bronze / Tier 4:</strong> {entries.filter(entry => entry.criticality === "2").length} |
-                  <strong> None / Tier 5:</strong> {entries.filter(entry => entry.criticality === "1").length}
+                  <strong> Negligible / Tier 5:</strong> {entries.filter(entry => entry.criticality === "1").length} |
+                  <strong> Not assessed:</strong> {entries.filter(entry => !entry.criticality).length}
                 </p>
               </div>
             )}
@@ -130,7 +135,7 @@ const BIATable = ({
               {/* Table is now inside the scrollable area */}
               <table className="bia-table">
                 <thead>
-                  {/* Group titles row with colored lines */}
+                  {/* Group titles row with coloured lines */}
                   <tr>
                     <th colSpan={9} className="bia-th-group-business">
                       Business Process Details
@@ -138,7 +143,7 @@ const BIATable = ({
                     <th colSpan={20} className="bia-th-group-impact">
                       Impact Assessment
                     </th>
-                    <th colSpan={9} className="bia-th-group-criticality">
+                    <th colSpan={22} className="bia-th-group-criticality">
                       Process Criticality
                     </th>
                     <th colSpan={7} className="bia-th-group-dependencies">
@@ -179,14 +184,27 @@ const BIATable = ({
                     <th className="bia-th-impact">Information Security Impact</th>
 
                     <th className="bia-th-criticality">Criticality Rating</th>
+                    {criticalPeriods.map(period => (
+                      <th key={period.key} className="bia-th-criticality">Most Critical Time of {period.label}</th>
+                    ))}
                     <th className="bia-th-criticality">MTPD</th>
                     <th className="bia-th-criticality">RTO</th>
                     <th className="bia-th-criticality">RTA</th>
                     <th className="bia-th-criticality">RPO</th>
                     <th className="bia-th-criticality">RPA</th>
-                    <th className="bia-th-criticality">SLA</th>
-                    <th className="bia-th-criticality">SLA Period</th>
-                    <th className="bia-th-criticality">SLA Incl. Planned</th>
+                    <th className="bia-th-criticality">Availability Target</th>
+                    <th className="bia-th-criticality">Availability Period</th>
+                    <th className="bia-th-criticality">Measurement</th>
+                    <th className="bia-th-criticality">Measurement Window</th>
+                    <th className="bia-th-criticality">Measurement Time Zone</th>
+                    <th className="bia-th-criticality">Indicator and Data Source</th>
+                    <th className="bia-th-criticality">Measurement Scope and Exclusions</th>
+                    <th className="bia-th-criticality" title={slaDowntimeAssumptions}>Estimated Downtime at Target</th>
+                    <th className="bia-th-criticality">Availability Incl. Planned</th>
+                    {maintenancePeriods.map(period => (
+                      <th key={period.key} className="bia-th-criticality">Maintenance Window {period.label}{period.key === "day" ? " (local)" : ""}</th>
+                    ))}
+                    <th className="bia-th-criticality">Maintenance / Critical Period Overlap</th>
 
                     <th className="bia-th-dependency">Legal</th>
                     <th className="bia-th-dependency">Resources</th>
@@ -200,7 +218,7 @@ const BIATable = ({
                 <tbody>
                   {entries.map((entry, idx) => (
                     <tr
-                      key={idx}
+                      key={entry.entryId}
                       draggable
                       onDragStart={(e) => handleDragStart(e, idx)}
                       onDragOver={(e) => handleDragOver(e, idx)}
@@ -231,50 +249,65 @@ const BIATable = ({
                       <td className="bia-td-detail">{entry.dateCreated}</td>
                       
                       {/* Impact Assessment */}
-                      <td className={`bia-td-impact ${getImpactColorClass(entry.impactScore)}`}>{formatImpactScore(entry.impactScore)}</td>
+                      <td className={`bia-td-impact ${getImpactColourClass(entry.impactScore)}`}>{formatImpactScore(entry.impactScore)}</td>
                       <td className="bia-td-impact">{entry.impact}</td>
-                      <td className={`bia-td-impact ${getImpactColorClass(entry.financialImpactScore)}`}>{formatImpactScore(entry.financialImpactScore)}</td>
+                      <td className={`bia-td-impact ${getImpactColourClass(entry.financialImpactScore)}`}>{formatImpactScore(entry.financialImpactScore)}</td>
                       <td className="bia-td-impact">
-                        {entry.financialImpact && entry.financialImpactCurrency === "dollar" && "$"}
-                        {entry.financialImpact && entry.financialImpactCurrency === "euro" && "€"}
-                        {entry.financialImpact && entry.financialImpactCurrency === "pound" && "£"}
-                        {entry.financialImpact && entry.financialImpactCurrency === "yen" && "¥"}
-                        {entry.financialImpact && entry.financialImpactCurrency === "rupee" && "₹"}
-                        {entry.financialImpact && entry.financialImpactCurrency === "peso" && "₱"}
-                        {entry.financialImpact && entry.financialImpactCurrency === "won" && "₩"}
-                        {entry.financialImpact && entry.financialImpactCurrency === "lira" && "₺"}
-                        {entry.financialImpact && entry.financialImpactCurrency === "franc" && "₣"}
-                        {entry.financialImpact && entry.financialImpactCurrency === "shekel" && "₪"}
-                        {entry.financialImpact && entry.financialImpactCurrency === "other" && "¤"}
+                        {entry.financialImpact && !entry.financialImpactCurrencyCode && entry.financialImpactCurrency === "dollar" && "$"}
+                        {entry.financialImpact && !entry.financialImpactCurrencyCode && entry.financialImpactCurrency === "euro" && "€"}
+                        {entry.financialImpact && !entry.financialImpactCurrencyCode && entry.financialImpactCurrency === "pound" && "£"}
+                        {entry.financialImpact && !entry.financialImpactCurrencyCode && entry.financialImpactCurrency === "yen" && "¥"}
+                        {entry.financialImpact && !entry.financialImpactCurrencyCode && entry.financialImpactCurrency === "rupee" && "₹"}
+                        {entry.financialImpact && !entry.financialImpactCurrencyCode && entry.financialImpactCurrency === "peso" && "₱"}
+                        {entry.financialImpact && !entry.financialImpactCurrencyCode && entry.financialImpactCurrency === "won" && "₩"}
+                        {entry.financialImpact && !entry.financialImpactCurrencyCode && entry.financialImpactCurrency === "lira" && "₺"}
+                        {entry.financialImpact && !entry.financialImpactCurrencyCode && entry.financialImpactCurrency === "franc" && "₣"}
+                        {entry.financialImpact && !entry.financialImpactCurrencyCode && entry.financialImpactCurrency === "shekel" && "₪"}
+                        {entry.financialImpact && !entry.financialImpactCurrencyCode && entry.financialImpactCurrency === "other" && "¤"}
                         {entry.financialImpact}
+                        {entry.financialImpactCurrencyCode && ` ${entry.financialImpactCurrencyCode}`}
+                        {entry.financialImpactBasis && ` (${entry.financialImpactBasis})`}
                       </td>
-                      <td className={`bia-td-impact ${getImpactColorClass(entry.operationalImpactScore)}`}>{formatImpactScore(entry.operationalImpactScore)}</td>
+                      <td className={`bia-td-impact ${getImpactColourClass(entry.operationalImpactScore)}`}>{formatImpactScore(entry.operationalImpactScore)}</td>
                       <td className="bia-td-impact">{entry.operationalImpact}</td>
-                      <td className={`bia-td-impact ${getImpactColorClass(entry.ohsImpactScore)}`}>{formatImpactScore(entry.ohsImpactScore)}</td>
+                      <td className={`bia-td-impact ${getImpactColourClass(entry.ohsImpactScore)}`}>{formatImpactScore(entry.ohsImpactScore)}</td>
                       <td className="bia-td-impact">{entry.ohsImpact}</td>
-                      <td className={`bia-td-impact ${getImpactColorClass(entry.environmentalImpactScore)}`}>{formatImpactScore(entry.environmentalImpactScore)}</td>
+                      <td className={`bia-td-impact ${getImpactColourClass(entry.environmentalImpactScore)}`}>{formatImpactScore(entry.environmentalImpactScore)}</td>
                       <td className="bia-td-impact">{entry.environmentalImpact}</td>
-                      <td className={`bia-td-impact ${getImpactColorClass(entry.staffImpactScore)}`}>{formatImpactScore(entry.staffImpactScore)}</td>
+                      <td className={`bia-td-impact ${getImpactColourClass(entry.staffImpactScore)}`}>{formatImpactScore(entry.staffImpactScore)}</td>
                       <td className="bia-td-impact">{entry.numberOfStaffImpacted}</td>
-                      <td className={`bia-td-impact ${getImpactColorClass(entry.sitesImpactScore)}`}>{formatImpactScore(entry.sitesImpactScore)}</td>
+                      <td className={`bia-td-impact ${getImpactColourClass(entry.sitesImpactScore)}`}>{formatImpactScore(entry.sitesImpactScore)}</td>
                       <td className="bia-td-impact">{entry.numberOfSitesImpacted}</td>
-                      <td className={`bia-td-impact ${getImpactColorClass(entry.reputationalImpactScore)}`}>{formatImpactScore(entry.reputationalImpactScore)}</td>
+                      <td className={`bia-td-impact ${getImpactColourClass(entry.reputationalImpactScore)}`}>{formatImpactScore(entry.reputationalImpactScore)}</td>
                       <td className="bia-td-impact">{entry.reputationalImpact}</td>
-                      <td className={`bia-td-impact ${getImpactColorClass(entry.statutoryImpactScore)}`}>{formatImpactScore(entry.statutoryImpactScore)}</td>
+                      <td className={`bia-td-impact ${getImpactColourClass(entry.statutoryImpactScore)}`}>{formatImpactScore(entry.statutoryImpactScore)}</td>
                       <td className="bia-td-impact">{entry.statutoryImpact}</td>
-                      <td className={`bia-td-impact ${getImpactColorClass(entry.infosecImpactScore)}`}>{formatImpactScore(entry.infosecImpactScore)}</td>
+                      <td className={`bia-td-impact ${getImpactColourClass(entry.infosecImpactScore)}`}>{formatImpactScore(entry.infosecImpactScore)}</td>
                       <td className="bia-td-impact">{entry.infosecImpact}</td>
                       
                       {/* Process Criticality */}
-                      <td className={`bia-td-criticality ${getCriticalityColorClass(entry.criticality)}`}>{formatCriticalityRating(entry.criticality)}</td>
-                      <td className="bia-td-criticality">{entry.mtpd}</td>
-                      <td className="bia-td-criticality">{entry.recoveryTimeObjective}</td>
+                      <td className={`bia-td-criticality ${getCriticalityColourClass(entry.criticality)}`}>{formatCriticalityRating(entry.criticality)}</td>
+                      {criticalPeriods.map(period => (
+                        <td key={period.key} className="bia-td-criticality">{formatCriticalPeriod(entry, period)}</td>
+                      ))}
+                      <td className="bia-td-criticality">{formatTarget(entry, "mtpd")}</td>
+                      <td className="bia-td-criticality">{formatTarget(entry, "recoveryTimeObjective")}</td>
                       <td className="bia-td-criticality">{entry.recoveryTimeActual}</td>
-                      <td className="bia-td-criticality">{entry.recoveryPointObjective}</td>
+                      <td className="bia-td-criticality">{formatTarget(entry, "recoveryPointObjective")}</td>
                       <td className="bia-td-criticality">{entry.recoveryPointActual}</td>
-                      <td className="bia-td-criticality">{entry.sla}</td>
+                      <td className="bia-td-criticality">{formatTarget(entry, "sla")}</td>
                       <td className="bia-td-criticality">{entry.slaPeriod || "Month"}</td>
-                      <td className="bia-td-criticality">{entry.slaIncludesPlanned ? "Yes" : "No"}</td>
+                      <td className="bia-td-criticality">{entry.slaMeasurement || "Time-based"}</td>
+                      <td className="bia-td-criticality">{entry.slaWindow || "Not specified"}</td>
+                      <td className="bia-td-criticality">{formatMeasurementTimeZone(entry.slaTimezone)}</td>
+                      <td className="bia-td-criticality">{entry.slaSource || "Not specified"}</td>
+                      <td className="bia-td-criticality">{entry.slaExclusions || "Not specified"}</td>
+                      <td className="bia-td-criticality" title={slaDowntimeAssumptions}>{formatSlaDowntime(entry.sla, entry.slaPeriod || "Month", entry.slaMeasurement)}</td>
+                      <td className="bia-td-criticality">{plannedDowntimeLabel(entry)}</td>
+                      {maintenancePeriods.map(period => (
+                        <td key={period.key} className="bia-td-criticality">{entry.slaIncludesPlanned ? formatCriticalPeriod(entry, period) : "Not applicable"}</td>
+                      ))}
+                      <td className="bia-td-criticality"><span className={overlaps[idx].status === "overlap" ? "bia-objective-warning" : undefined}>{overlaps[idx].message}</span></td>
                       
                       {/* Dependencies and Obligations */}
                       <td className="bia-td-dependency">{entry.legalObligations}</td>

@@ -1,9 +1,9 @@
-import * as ExcelJS from 'exceljs';
-
-const processCols = ["A", "B", "C", "D", "E", "F", "G", "H", "I"];
-const impactCols = ["J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "AA"];
-const criticalCols = ["AB", "AC", "AD", "AE", "AF", "AG", "AH", "AI", "AJ"];
-const depCols = ["AK", "AL", "AM", "AN", "AO", "AP", "AQ"];
+import ExcelJS from 'exceljs-community';
+import { formatCriticalYear, getCriticalYearFormat } from './criticalPeriods';
+import { formatSlaDowntime, slaDowntimeAssumptions } from './slaDowntime';
+import { assessMaintenanceOverlap, maintenanceOverlapAssumptions } from './maintenanceOverlap';
+import { formatTarget, getImpactMismatch, getOverallImpactMismatch, plannedDowntimeLabel } from './assessment';
+import { formatMeasurementTimeZone, getMeasurementTimeZoneInfo, measurementTimeZoneAssumptions, supportedTimeZoneCodes } from './measurementTimeZone';
 
 /**
  * Excel Export Utility for BIA (Business Impact Assessment) data
@@ -27,11 +27,34 @@ export const exportBIAToExcel = async (entries) => {
     styleGuidanceWorksheet(guidanceWorksheet);
 
     // Add a worksheet for BIA Entries
-    const entriesData = createEntriesWorksheet(entries);
+    const numberedEntries = entries.map((entry, index) => ({ entry, entryNumber: index + 1 }));
+    const entriesData = createEntriesWorksheet(numberedEntries);
     const entriesWorksheet = workbook.addWorksheet('BIA Entries');
     entriesWorksheet.addRows(entriesData);
     autoSizeWorksheetColumns(entriesWorksheet, entriesData);
     styleEntriesWorksheet(entriesWorksheet, entriesData);
+
+    const detailsWorksheet = workbook.addWorksheet('Assessment Details');
+    const detailFields = [
+      ['RTA Observation Type', 'rtaObservationType'], ['RTA Observation Date', 'rtaObservationDate'],
+      ['RTA Scenario', 'rtaObservationScenario'], ['RTA Evidence', 'rtaObservationEvidence'],
+      ['RPA Observation Type', 'rpaObservationType'], ['RPA Observation Date', 'rpaObservationDate'],
+      ['RPA Scenario', 'rpaObservationScenario'], ['RPA Evidence', 'rpaObservationEvidence'],
+      ['Assessment Approver', 'assessmentApprover'], ['Approval Date', 'approvalDate'], ['Next Review Date', 'reviewDate'],
+      ['Override Rationale', 'overrideRationale'], ['Minimum Service', 'minimumService'], ['Minimum Staffing', 'minimumStaffing'],
+      ['Workaround', 'workaround'], ['Backlog Recovery', 'backlogRecovery'], ['Dependency Recovery Order', 'recoverySequence'],
+    ];
+    detailsWorksheet.addRow(['Entry Number', 'Process ID', 'Process Name', ...detailFields.map(([label]) => label), 'Measurement Time Zone Interpretation', 'Overall Impact Severity Review']);
+    numberedEntries.forEach(({ entry, entryNumber }) => detailsWorksheet.addRow([entryNumber, entry.processId, entry.processName, ...detailFields.map(([, field]) => entry[field] || ''), getMeasurementTimeZoneInfo(entry.slaTimezone).description, getOverallImpactMismatch(entry)]));
+    detailsWorksheet.columns.forEach(column => { column.width = 25; });
+
+    const impactWorksheet = workbook.addWorksheet('Impact Assessments');
+    impactWorksheet.addRow(['Entry Number', 'Process ID', 'Process Name', 'Scenario', 'Disruption Duration Assessed (hours)', 'Category', 'Severity', 'Financial Loss', 'Currency Code', 'Loss Basis', 'Notes', 'Parent Severity Review']);
+    numberedEntries.forEach(({ entry, entryNumber }) => (entry.impactAssessments || []).forEach(impact => impactWorksheet.addRow([
+      entryNumber, entry.processId, entry.processName, impact.scenario, impact.durationHours, impact.category,
+      impact.score, impact.financialLoss, impact.currency, impact.lossBasis, impact.notes, getImpactMismatch(entry, impact),
+    ])));
+    impactWorksheet.columns.forEach(column => { column.width = 25; });
 
     // Generate timestamp for filename
     const now = new Date();
@@ -88,10 +111,10 @@ const createGuidanceWorksheet = () => {
     [""],
     ["Also see:"],
     [
-      "ISO/TS 22301 - Security and Resilience — Business Continuity Management Systems — Requirements",
+      "ISO 22301 - Security and Resilience — Business Continuity Management Systems — Requirements",
     ],
     [
-      "ISO/TS 22313 - Security and Resilience — Business Continuity Management Systems — Guidance on the use of ISO 22301",
+      "ISO 22313 - Security and Resilience — Business Continuity Management Systems — Guidance on the use of ISO 22301",
     ],
     [
       "ISO/TS 22317 - Security and Resilience — Business Continuity Management Systems — Guidelines for Business Impact Analysis",
@@ -115,17 +138,26 @@ const createGuidanceWorksheet = () => {
     [""],
     ["Impact Score:"],
     ["1: Negligible - no significant impact"],
-    ["2: Low - may cause minor disruptions"],
-    ["3: Moderate - likely to have a noticeable impact"],
-    ["4: High - highly probable to have a significant impact"],
-    ["5: Critical - will have a major impact on the organisation"],
+    ["2: Low - minor impact"],
+    ["3: Moderate - noticeable impact"],
+    ["4: High - significant impact"],
+    ["5: Critical - major impact on the organisation"],
+    ["Scores start as not assessed. Define organisation-specific severity thresholds and assess impacts at relevant disruption durations, for example 4, 24 and 72 hours and one week. Disruption duration assessed means the impact if the process remains disrupted for that many hours, not the predicted incident duration or time spent recovering. Structured assessments record scenario, disruption duration assessed and financial loss basis. The highest assessed score initially determines criticality, which can be overridden manually."],
     [
       "It is important to note that the BIA is an iterative process and should be revisited regularly to ensure it remains aligned with the business objectives and the changing environment. These requirements feed into the overall risk assessment process and the Business Continuity Planning (BCP) process."
     ],
     [""],
+    ["Entry Number links rows across BIA Entries, Assessment Details and Impact Assessments within this workbook. Numbers can change between exports."],
+    [""],
     [
-      "Set Default MTPD, RTO, RPO, and SLA for Each Criticality Level: These values will be used as defaults when calculating Process Criticality based on impact scores."
+      "MTPD, RTO, RPO and availability defaults are provisional; validate them against business requirements and scenarios."
     ],
+    ["MTPD is the duration after which disruption impacts become unacceptable. RTO is the target time from disruption to a defined minimum service level. RPO is the maximum acceptable age of recovered data."],
+    ["An SLI is a measurement, an SLO is its target and an SLA is an agreement containing service commitments. Specify eligible time or requests, measurement source, window, time zone and exclusions."],
+    [measurementTimeZoneAssumptions],
+    [`Supported fixed time zone codes: ${supportedTimeZoneCodes}. Ambiguous or unknown codes require an IANA area/city or UTC offset.`],
+    [slaDowntimeAssumptions + " The estimate is the boundary at the target, not necessarily an allowance for the selected comparison."],
+    [maintenanceOverlapAssumptions],
     [
       "Note: These Non-Functional Requirements (NFRs) are naive blunt instruments and do not usually account for the scenarios that they are meant to address and those that they don't address, whether they are applicable equally or not for nodal scoped events, locale scoped events, or regional scoped events, or for outages vs data corruption, etc."
     ],
@@ -146,8 +178,8 @@ const createGuidanceWorksheet = () => {
   ];
 };
 
-const createEntriesWorksheet = (entries) => {
-  if (!entries || entries.length === 0) {
+const createEntriesWorksheet = (numberedEntries) => {
+  if (numberedEntries.length === 0) {
       return [
           ['No AI Risk Assessment entries found'],
           ['Please create some risk assessments first before exporting.']
@@ -155,18 +187,16 @@ const createEntriesWorksheet = (entries) => {
   }
 
   const sectionHeaders = [
-    'Business Process Details',
-    '', '', '', '', '', '', '', '', //{9}
-    'Impact Assessment',
-    '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '',  //{20}
-    'Process Criticality',
-    '', '', '', '', '', '', '', '', //{9}
-    'Dependencies and Obligations',
-    '', '', '', '', '', '' //{7}
+    'Business Process Details', ...Array(9).fill(''),
+    'Impact Assessment', ...Array(19).fill(''),
+    'Process Criticality', ...Array(27).fill(''),
+    'Dependencies and Obligations', ...Array(6).fill('')
   ];
 
+  const yearFormat = getCriticalYearFormat();
   // Transform entries data for export with proper column ordering
-  const data = entries.map((entry) => ({
+  const data = numberedEntries.map(({ entry, entryNumber }) => ({
+    "Entry Number": entryNumber,
     "Process ID": entry.processId,
     "Process Name": entry.processName,
     "Business Unit": entry.businessUnit,
@@ -176,10 +206,10 @@ const createEntriesWorksheet = (entries) => {
     "Out of Scope Scenarios": entry.outOfScopeScenarios,
     "Created By": entry.createdBy,
     "Date Created": entry.dateCreated,
-    "Impact Score": entry.impactScore,
+    "Impact Score": entry.impactScore || "Not assessed",
     "Impact": entry.impact,
-    "Financial Impact Score": entry.financialImpactScore,
-    "Financial Impact": (
+    "Financial Impact Score": entry.financialImpactScore || "Not assessed",
+    "Financial Impact": entry.financialImpact ? (entry.financialImpactCurrencyCode ? "" : (
       entry.financialImpactCurrency === "dollar" ? "$" :
       entry.financialImpactCurrency === "euro" ? "€" :
       entry.financialImpactCurrency === "pound" ? "£" :
@@ -190,32 +220,51 @@ const createEntriesWorksheet = (entries) => {
       entry.financialImpactCurrency === "lira" ? "₺" :
       entry.financialImpactCurrency === "franc" ? "₣" :
       entry.financialImpactCurrency === "shekel" ? "₪" :
-      entry.financialImpactCurrency === "other" ? "¤" : "") + entry.financialImpact,
-    "Operational Impact Score": entry.operationalImpactScore,
+      entry.financialImpactCurrency === "other" ? "¤" : "")) + entry.financialImpact + (entry.financialImpactCurrencyCode ? ` ${entry.financialImpactCurrencyCode}` : '') + (entry.financialImpactBasis ? ` (${entry.financialImpactBasis})` : '') : "",
+    "Operational Impact Score": entry.operationalImpactScore || "Not assessed",
     "Operational Impact": entry.operationalImpact,
-    "OH&S Impact Score": entry.ohsImpactScore,
+    "OH&S Impact Score": entry.ohsImpactScore || "Not assessed",
     "OH&S Impact": entry.ohsImpact,
-    "Environmental Impact Score": entry.environmentalImpactScore,
+    "Environmental Impact Score": entry.environmentalImpactScore || "Not assessed",
     "Environmental Impact": entry.environmentalImpact,
-    "Staff Impact Score": entry.staffImpactScore,
+    "Staff Impact Score": entry.staffImpactScore || "Not assessed",
     "# Staff Impacted": entry.numberOfStaffImpacted,
-    "Sites Impact Score": entry.sitesImpactScore,
+    "Sites Impact Score": entry.sitesImpactScore || "Not assessed",
     "# Sites Impacted": entry.numberOfSitesImpacted,
-    "Reputational Impact Score": entry.reputationalImpactScore,
+    "Reputational Impact Score": entry.reputationalImpactScore || "Not assessed",
     "Reputational Impact": entry.reputationalImpact,
-    "Statutory Impact Score": entry.statutoryImpactScore,
+    "Statutory Impact Score": entry.statutoryImpactScore || "Not assessed",
     "Statutory Impact": entry.statutoryImpact,
-    "InfoSec Impact Score": entry.infosecImpactScore,
+    "InfoSec Impact Score": entry.infosecImpactScore || "Not assessed",
     "InfoSec Impact": entry.infosecImpact,
-    "Criticality Rating": entry.criticality,
-    "MTPD (hours)": entry.mtpd,
-    "RTO (hours)": entry.recoveryTimeObjective,
+    "Criticality Rating": entry.criticality || "Not assessed",
+    [`Most Critical Time of Year From (${yearFormat.placeholder})`]: formatCriticalYear(entry.criticalYearFrom, yearFormat),
+    [`Most Critical Time of Year To (${yearFormat.placeholder})`]: formatCriticalYear(entry.criticalYearTo, yearFormat),
+    "Most Critical Time of Month From": entry.criticalMonthFrom,
+    "Most Critical Time of Month To": entry.criticalMonthTo,
+    "Most Critical Time of Week From": entry.criticalWeekFrom,
+    "Most Critical Time of Week To": entry.criticalWeekTo,
+    "Most Critical Time of Day From (local)": entry.criticalDayFrom,
+    "Most Critical Time of Day To (local)": entry.criticalDayTo,
+    "MTPD (hours)": formatTarget(entry, 'mtpd'),
+    "RTO (hours)": formatTarget(entry, 'recoveryTimeObjective'),
     "RTA (hours)": entry.recoveryTimeActual,
-    "RPO (hours)": entry.recoveryPointObjective,
+    "RPO (hours)": formatTarget(entry, 'recoveryPointObjective'),
     "RPA (hours)": entry.recoveryPointActual,
-    "SLO (Availability)": entry.sla,
-    "SLO Period": entry.slaPeriod,
-    "SLO Includes Planned Outages": entry.slaIncludesPlanned ? "Yes" : "No",
+    "Availability Target": formatTarget(entry, 'sla'),
+    "Availability Period": entry.slaPeriod || "Month",
+    "Availability Measurement": entry.slaMeasurement || "Time-based",
+    "Measurement Window": entry.slaWindow,
+    "Measurement Time Zone": entry.slaTimezone ? formatMeasurementTimeZone(entry.slaTimezone) : '',
+    "Indicator and Data Source": entry.slaSource,
+    "Measurement Scope and Exclusions": entry.slaExclusions,
+    "Estimated Downtime at Target": formatSlaDowntime(entry.sla, entry.slaPeriod || "Month", entry.slaMeasurement),
+    "Availability Includes Planned Outages": plannedDowntimeLabel(entry),
+    "Maintenance Window Day of Week From": entry.slaIncludesPlanned ? entry.maintenanceWeekFrom : "",
+    "Maintenance Window Day of Week To": entry.slaIncludesPlanned ? entry.maintenanceWeekTo : "",
+    "Maintenance Window Time of Day From (local)": entry.slaIncludesPlanned ? entry.maintenanceDayFrom : "",
+    "Maintenance Window Time of Day To (local)": entry.slaIncludesPlanned ? entry.maintenanceDayTo : "",
+    "Maintenance / Critical Period Overlap": assessMaintenanceOverlap(entry).message,
     "Legal": entry.legalObligations,
     "Resources": entry.resources,
     "Dependencies": entry.dependencies,
@@ -233,10 +282,10 @@ const createEntriesWorksheet = (entries) => {
 
 const styleEntriesWorksheet = (worksheet, worksheetData) => {
   const columnGroups = [
-    { columns: processCols, fill: 'F5FAFF' },
-    { columns: impactCols, fill: 'F8FFF5' },
-    { columns: criticalCols, fill: 'EDE7F6', font: '4A148C' },
-    { columns: depCols, fill: 'FFFBEA' }
+    { start: 1, end: 10, fill: 'F5FAFF' },
+    { start: 11, end: 30, fill: 'F8FFF5' },
+    { start: 31, end: 58, fill: 'EDE7F6', font: '4A148C' },
+    { start: 59, end: 65, fill: 'FFFBEA' }
   ];
 
   const applyCellStyle = (cell, fill, font) => {
@@ -245,13 +294,12 @@ const styleEntriesWorksheet = (worksheet, worksheetData) => {
     if (font) cell.font = { color: { argb: `FF${font}` }, bold: true };
   };
 
-  columnGroups.forEach(({ columns, fill, font }) => {
-    columns.forEach((column) => {
-      const columnNumber = column.split('').reduce((value, character) => value * 26 + character.charCodeAt(0) - 64, 0);
+  columnGroups.forEach(({ start, end, fill, font }) => {
+    for (let columnNumber = start; columnNumber <= end; columnNumber++) {
       for (let rowNumber = 1; rowNumber <= worksheetData.length; rowNumber++) {
         applyCellStyle(worksheet.getCell(rowNumber, columnNumber), fill, rowNumber <= 2 ? (font || '003366') : font);
       }
-    });
+    }
   });
 
   worksheet.getRow(1).eachCell((cell) => {
