@@ -1,0 +1,14 @@
+# SC3 Business Impact Assessment
+
+> A browser-based tool for assessing business process disruption impacts and recovery requirements.
+
+## About
+
+- Assess process impacts, criticality, recovery objectives and availability targets.
+- Record critical periods, dependencies and maintenance windows.
+- Review a report and export assessments to an Excel workbook.
+- Assessments are held in browser memory and should be exported before refreshing or closing the page.
+
+## Documentation
+
+- [Project README](https://github.com/AndyArch11/sc3-BIA#readme): Features, assumptions, installation and development instructions.

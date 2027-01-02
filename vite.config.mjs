@@ -2,9 +2,18 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [react()],
   base: './',
+  cacheDir: mode === 'e2e' ? 'node_modules/.vite-e2e' : 'node_modules/.vite',
+  optimizeDeps: {
+    include: ['exceljs-community'],
+  },
+  resolve: {
+    alias: {
+      'exceljs-community': 'exceljs-community/dist/exceljs.min.js',
+    },
+  },
   server: {
     port: 3000,
     host: true, // Listens on all local IPs (0.0.0.0) avoiding localhost IPv6 resolution delays on Windows
@@ -33,4 +42,4 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './src/setupTests.js',
   },
-});
+}));
