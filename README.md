@@ -10,24 +10,38 @@ This project provides a Business Impact Assessment (BIA) form in a simple Single
 - Disruption duration assessed is the number of hours the process remains disrupted when assessing the impact (for example, impacts after 4 hours versus 24 hours). It is not the predicted incident duration or time spent recovering.
 - Recovery and availability targets include configurable comparisons and individual provisional/accepted statuses. The report and workbook identify manual versus default targets. Editing a target or its comparison resets its acceptance.
 - Recovery actuals can each record an observation type, date, scenario and evidence. Extended view also captures approval, review, recovery service levels, staffing, workarounds, backlog and dependency sequencing.
-- Availability targets capture time- or request-based measurement, window, time zone, indicator/source and exclusions. Planned downtime can be included, excluded or not assessed. Time-based downtime estimates at the target are shown in the form, process table, report and Excel export.
+- Availability targets capture time-based or request-based measurement, window, time zone, indicator/source and exclusions. Planned downtime can be included, excluded or not assessed. Time-based downtime estimates at the target are shown in the form, process table, report and Excel export.
 - Optional recurring critical periods by year, month, week and local time of day, entered in Extended view and included in the process table, report and Excel export
 - An optional acceptable maintenance window by day of week and local time, entered in Extended view when planned downtime is included in the SLA
 - A live overlap assessment for the maintenance window and critical periods, also included in the table, report and Excel export
 - Critical-period dates use the browser's day/month order and separator, or DD-MM when the locale cannot be determined
 - Exports results to an Excel spreadsheet for ongoing development
-- Export and import JSON backups containing assessments, custom criticality defaults and the current unfinished entry
+- Export and import JSON backups containing assessments, custom criticality defaults and the current unfinished entry.
 
-Downtime estimates apply only to time-based availability and assume continuous 24-hour measurement, a 365-day year and average month and quarter lengths. The estimate is the boundary at the target, not necessarily an allowance for the selected comparison, achieved availability or a contractual entitlement. Actual calendar periods, exclusions and contractual terms can change the result.
-The optional measurement time zone accepts an IANA area/city recognised by the browser (for example `Australia/Sydney`), a fixed offset from `UTC-14:00` to `UTC+14:00` (for example `UTC+09:30`), or one of these fixed codes: UTC, GMT, AEST, AEDT, ACST, ACDT, ACWST, AWST, AWDT, CXT, LHST, LHDT, NFT, NFDT, NZST, NZDT, CHAST and CHADT. Codes such as AEST and AEDT represent fixed offsets and do not switch automatically. IANA `Etc/GMT` offset names use reversed signs: `Etc/GMT+10` means UTC-10:00. Ambiguous or unsupported codes such as CST require an IANA area/city or UTC offset instead. IANA zones may describe daylight-saving rules, but this field is descriptive: the app does not apply the zone or daylight-saving transitions to downtime estimates or maintenance overlap. Existing version 2 backups remain importable; previously entered unrecognised values are flagged for review before the affected assessment can be saved.
+### Time Considerations
+
+- Downtime estimates apply only to time-based availability and assume continuous 24-hour measurement, a 365-day year and average month and quarter lengths. The estimate is the boundary at the target, not necessarily an allowance for the selected comparison, achieved availability or a contractual entitlement. Actual calendar periods, exclusions and contractual terms can change the result.
+- The optional measurement time zone accepts an IANA area/city recognised by the browser (for example `Australia/Sydney`), a fixed offset from `UTC-14:00` to `UTC+14:00` (for example `UTC+09:30`), or one of these fixed codes: UTC, GMT, AEST, AEDT, ACST, ACDT, ACWST, AWST, AWDT, CXT, LHST, LHDT, NFT, NFDT, NZST, NZDT, CHAST and CHADT. Codes such as AEST and AEDT represent fixed offsets and do not switch automatically. IANA `Etc/GMT` offset names use reversed signs: `Etc/GMT+10` means UTC-10:00. Ambiguous or unsupported codes such as CST require an IANA area/city or UTC offset instead. IANA zones may describe daylight-saving rules, but this field is descriptive: the app does not apply the zone or daylight-saving transitions to downtime estimates or maintenance overlap. 
+- Maintenance-window values are retained when switching views or changing the planned-downtime answer, but are only shown in the table, report and export when planned downtime is included.
+- The maintenance window is a continuous weekly interval from its start day/time to its end day/time. Critical year, month, week and time-of-day ranges are combined: all specified ranges must apply for a time to be critical. Date and weekday endpoints are inclusive; time intervals include the start but exclude the end. Identical maintenance start/end day and time, equal critical time endpoints, and incomplete ranges are reported as not assessed. Comparisons use recurring local calendar times, without modelling daylight-saving transitions, holidays or one-off exceptions.
+
+### Currency
+
+Three-letter currency codes identify amounts but are not checked against a currency registry.
+
+### Handling of Actuals
+
 Recovery actuals are compared with the selected objective operators; missing actuals are excluded from report averages. Only one observation can be recorded for each actual per process; keep a separate history of tests and incidents. The highest actual displayed in the summary spans processes and should be interpreted with each observation's context.
+
+### Excel Workbook
+
+The Excel workbook includes separate assessment-details and impact-assessments sheets. The Entry Number links rows across these sheets and BIA Entries within the same workbook; it can change when entries are removed or reordered before another export. 
+
+### JSON Backups
+
 Entries are held in memory: export a JSON backup before refreshing or closing the page, then import it in a later session. Import replaces the current assessments, defaults and unfinished entry after confirmation. JSON backups are unencrypted and may contain sensitive business information; store and share them securely. Complete or clear invalid number or date inputs if the browser cannot provide their values for backup.
 Before downloading a valid JSON backup, the app displays a warning that it may contain sensitive data, is unencrypted and should be stored securely.
-The JSON backup is a versioned application-specific format. This version uses format version 2 and does not import version 1 backups.
-Maintenance-window values are retained when switching views or changing the planned-downtime answer, but are only shown in the table, report and export when planned downtime is included.
-The Excel workbook includes separate assessment-details and impact-assessments sheets. The Entry Number links rows across these sheets and BIA Entries within the same workbook; it can change when entries are removed or reordered before another export. Three-letter currency codes identify amounts but are not checked against a currency registry.
-
-The maintenance window is a continuous weekly interval from its start day/time to its end day/time. Critical year, month, week and time-of-day ranges are combined: all specified ranges must apply for a time to be critical. Date and weekday endpoints are inclusive; time intervals include the start but exclude the end. Identical maintenance start/end day and time, equal critical time endpoints, and incomplete ranges are reported as not assessed. Comparisons use recurring local calendar times, without modelling daylight-saving transitions, holidays or one-off exceptions.
+The JSON backup is a versioned application-specific format.
 
 ## Project Structure
 
@@ -85,7 +99,7 @@ To get started with this project, follow these steps:
 
 ### Clone the repository:
  
-### `git clone https://github.com/AndyArch11/sc3-BIA.git`
+### `git clone https://github.com/SC3-Consulting/sc3-BIA.git`
 
 change to the project directory
 ### `cd sc3-BIA`
@@ -148,7 +162,7 @@ Performs a lint parse across the project's CSS files.
 ### `npm run build`
 
 Builds the app for production to the `dist` folder using Vite.\
-It correctly bundles React in production mode and optimises the build for the best performance.
+It bundles React in production mode and optimises the build for the best performance.
 The build process bundles the deployment package into separate chunks for faster downloads. The Excel bundle is lazy loaded at the time of requesting an Excel extract.
 
 Vite includes only files reachable from the application entry point, so Playwright, test files and test dependencies are not bundled. Files in `public/` are copied as-is; keep tests and Playwright artifacts out of that directory. The test suite checks the production module graph and public files for these exclusions.
